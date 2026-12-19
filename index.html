@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musky Smash Burger Co. — Kiosk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C4501A}a:hover{color:#8F3A12}
+button{font-family:inherit;cursor:pointer}
+.k-pulse{animation:kpulse 1.4s ease-in-out infinite alternate}
+.k-tap{animation:ktap 1.6s ease-in-out infinite}
+@keyframes kpulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes ktap{0%{transform:translateY(0)}50%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){.k-pulse,.k-tap{animation:none}}
+</style>
+<style>
+html,body{height:100%}
+body{background:#1A0F0A;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#stage{width:720px;height:1280px;transform-origin:center center;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<template id="tpl">
+<div style="width: 720px; height: 1280px; overflow: hidden; position: relative; background: #FBF4EA; color: #2A1A12; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<!-- START / ATTRACT -->
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{goMenu}}" aria-label="Touch anywhere to start your order" style="all: unset; box-sizing: border-box; width: 720px; height: 1280px; background: #2A1A12; color: #FBF4EA; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 110px 48px 90px; cursor: pointer; text-align: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 150px; line-height: 0.9; letter-spacing: -4px">MUSKY</div>
+<div style="font-size: 24px; font-weight: 700; letter-spacing: 8px; color: #F2B66B">SMASH BURGER CO.</div>
+</div>
+<img src="images/hero-burger-fries.png" alt="Double smash burger and fries in a Musky carton" style="width: 680px; height: 249px; object-fit: contain; display: block">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 22px">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.1">Crispy edges. Melty cheese.</div>
+<div class="k-pulse" style="background: {{accent}}; color: #FFFFFF; font-weight: 700; font-size: 30px; padding: 26px 56px; border-radius: 999px">Touch anywhere to start</div>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 20px; color: #E9D9C6">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+Card &amp; tap only · No cash
+</div>
+</div>
+</button>
+</sc-if>
+
+<!-- MENU -->
+<sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+<div style="height: 1280px; display: flex; flex-direction: column">
+<div style="height: 96px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; background: #FFFFFF; border-bottom: 1px solid #EADFD2">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -1px">MUSKY <span style="color: #C4501A">SMASH</span></div>
+<button onClick="{{goStart}}" style="border: 2px solid #E5D8C8; background: #FFFFFF; color: #2A1A12; font-size: 18px; font-weight: 600; padding: 12px 22px; border-radius: 999px; min-height: 48px">Start over</button>
+</div>
+<div style="background: #2A1A12; color: #FBF4EA; padding: 34px 36px; flex-shrink: 0">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1">{{catTitle}}</div>
+<div style="font-size: 20px; color: #E9D9C6; margin-top: 10px">{{catSub}}</div>
+</div>
+<div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 24px 36px 0">
+<sc-for list="{{cats}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" aria-pressed="{{t.selected}}" style="border: none; border-radius: 999px; min-height: 60px; font-size: 21px; font-weight: 700; {{t.st}}">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-content: start">
+<sc-for list="{{menuItems}}" as="m" hint-placeholder-count="2">
+<button onClick="{{m.pick}}" style="background: #FFFFFF; border: 1px solid #EADFD2; border-radius: 24px; padding: 0; overflow: hidden; text-align: center; display: flex; flex-direction: column; color: #2A1A12">
+<div style="height: {{m.artH}}; width: 100%; position: relative; background: #F6EBDD; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<sc-if value="{{m.isPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{m.photo}}" alt="{{m.name}}" style="position: absolute; inset: 0; width: 100%; height: 280px; object-fit: {{m.fit}}; display: block"></sc-if>
+<sc-if value="{{m.isFries}}" hint-placeholder-val="{{ false }}"><div style="position: relative; width: 180px; height: 220px">
+<div style="position: absolute; left: 30px; bottom: 100px; width: 18px; height: 100px; background: #F2C14E; border-radius: 4px; transform: rotate(-12deg)"></div>
+<div style="position: absolute; left: 52px; bottom: 100px; width: 18px; height: 118px; background: #E9B23F; border-radius: 4px; transform: rotate(-5deg)"></div>
+<div style="position: absolute; left: 74px; bottom: 100px; width: 18px; height: 108px; background: #F6CB5E; border-radius: 4px; transform: rotate(3deg)"></div>
+<div style="position: absolute; left: 94px; bottom: 100px; width: 18px; height: 122px; background: #EDBB47; border-radius: 4px; transform: rotate(-2deg)"></div>
+<div style="position: absolute; left: 114px; bottom: 100px; width: 18px; height: 104px; background: #F2C14E; border-radius: 4px; transform: rotate(8deg)"></div>
+<div style="position: absolute; left: 134px; bottom: 100px; width: 18px; height: 90px; background: #E9B23F; border-radius: 4px; transform: rotate(14deg)"></div>
+<div style="position: absolute; left: 0; bottom: 0; width: 180px; height: 130px; background: {{accent}}; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); display: flex; align-items: center; justify-content: center; color: #FBF4EA; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">MUSKY</div>
+</div></sc-if>
+<sc-if value="{{m.isCan}}" hint-placeholder-val="{{ false }}"><div style="width: 104px; height: 196px; border-radius: 18px 18px 14px 14px; position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(255,255,255,.28) 35%, rgba(0,0,0,.08) 70%, rgba(0,0,0,.28)), {{m.canColor}}">
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 14px; background: #D5D9DE"></div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; height: 10px; background: #B9BEC4"></div>
+<div style="position: absolute; top: 74px; left: 0; right: 0; height: 48px; background: {{m.canBand}}; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 13px; font-weight: 800; letter-spacing: 1px">{{m.canText}}</div>
+</div></sc-if>
+<sc-if value="{{m.tag}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 14px; left: 14px; background: #2A1A12; color: #FBF4EA; font-size: 16px; font-weight: 700; padding: 8px 14px; border-radius: 999px">{{m.tag}}</div></sc-if>
+<sc-if value="{{m.added}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 14px; right: 14px; background: #2F7D4F; color: #FFFFFF; font-size: 16px; font-weight: 700; padding: 8px 14px; border-radius: 999px">Added ✓</div></sc-if>
+</div>
+<div style="padding: 22px 18px 26px; display: flex; flex-direction: column; gap: 8px; width: 100%; box-sizing: border-box">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px">{{m.name}}</div>
+<div style="font-size: 17px; color: #6B5647; line-height: 1.35">{{m.desc}}</div>
+<div style="font-size: 26px; font-weight: 700; color: {{accent}}; margin-top: 4px">{{m.priceTxt}}</div>
+</div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{hasCart}}" hint-placeholder-val="{{ false }}">
+<div style="flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #EADFD2; padding: 24px 36px; display: flex; align-items: center; justify-content: space-between; gap: 20px">
+<div>
+<div style="font-size: 18px; color: #6B5647">Your order · {{cartCountTxt}}</div>
+<div style="font-size: 32px; font-weight: 700">{{subtotalTxt}}</div>
+</div>
+<button onClick="{{goCart}}" style="border: none; background: {{accent}}; color: #FFFFFF; font-size: 24px; font-weight: 700; padding: 22px 40px; border-radius: 18px; min-height: 64px">View order</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- CUSTOMIZE -->
+<sc-if value="{{isCustom}}" hint-placeholder-val="{{ false }}">
+<div style="height: 1280px; display: flex; flex-direction: column; background: #FFFFFF">
+<div style="height: 96px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 36px; border-bottom: 1px solid #EADFD2">
+<button onClick="{{goMenu}}" style="display: flex; align-items: center; gap: 6px; border: 2px solid #E5D8C8; background: #FFFFFF; color: #2A1A12; font-size: 18px; font-weight: 600; padding: 10px 20px 10px 14px; border-radius: 999px; min-height: 48px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Menu</button>
+<div style="font-size: 20px; font-weight: 600; color: #6B5647">Customize</div>
+</div>
+<div style="height: 330px; flex-shrink: 0; position: relative; background: #F6EBDD">
+<img src="{{draftPhoto}}" alt="{{draftName}}" style="width: 100%; height: 330px; object-fit: {{draftFit}}; display: block">
+<div style="position: absolute; top: 18px; left: 36px; background: #2A1A12; color: #FBF4EA; font-size: 18px; font-weight: 700; padding: 9px 16px; border-radius: 999px">{{draftTag}}</div>
+</div>
+<div style="padding: 24px 36px 8px; display: flex; justify-content: space-between; align-items: baseline">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px">{{draftName}}</div>
+<div style="font-size: 30px; font-weight: 700; color: {{accent}}">{{draftUnitTxt}}</div>
+</div>
+<div style="flex: 1; padding: 8px 36px; display: flex; flex-direction: column">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid #F0E7DC">
+<div style="width: 130px; flex-shrink: 0; font-size: 22px; font-weight: 700">{{r.label}}</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.pick}}" aria-pressed="{{o.selected}}" style="border: none; border-radius: 14px; min-height: 66px; font-size: 19px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; {{o.st}}">{{o.label}}<sc-if value="{{o.sub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; font-weight: 500; color: #6B5647">{{o.sub}}</span></sc-if></button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="flex-shrink: 0; padding: 24px 36px 36px; display: flex; align-items: center; gap: 20px; border-top: 1px solid #EADFD2">
+<div style="display: flex; align-items: center; gap: 14px">
+<button onClick="{{decDraft}}" aria-label="Less" style="width: 60px; height: 60px; border-radius: 50%; border: 2px solid #E5D8C8; background: #FFFFFF; color: #2A1A12; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<div style="font-size: 30px; font-weight: 700; width: 36px; text-align: center">{{draftQty}}</div>
+<button onClick="{{incDraft}}" aria-label="More" style="width: 60px; height: 60px; border-radius: 50%; border: none; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+<button onClick="{{addToOrder}}" style="flex: 1; border: none; background: {{accent}}; color: #FFFFFF; font-size: 26px; font-weight: 700; padding: 0 24px; border-radius: 18px; min-height: 76px">Add to order · {{draftTotalTxt}}</button>
+</div>
+</div>
+</sc-if>
+
+<!-- CART -->
+<sc-if value="{{isCart}}" hint-placeholder-val="{{ false }}">
+<div style="height: 1280px; display: flex; flex-direction: column">
+<div style="height: 96px; flex-shrink: 0; display: flex; align-items: center; gap: 16px; padding: 0 36px; background: #FFFFFF; border-bottom: 1px solid #EADFD2">
+<button onClick="{{goMenu}}" style="display: flex; align-items: center; gap: 6px; border: 2px solid #E5D8C8; background: #FFFFFF; color: #2A1A12; font-size: 18px; font-weight: 600; padding: 10px 20px 10px 14px; border-radius: 999px; min-height: 48px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Add more</button>
+</div>
+<div style="padding: 32px 36px 12px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 52px">Your order</div>
+<div style="flex: 1; overflow-y: auto; padding: 8px 36px; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{lines}}" as="c" hint-placeholder-count="2">
+<div style="background: #FFFFFF; border: 1px solid #EADFD2; border-radius: 22px; padding: 18px 22px; display: flex; align-items: center; gap: 20px">
+<div style="width: 110px; height: 96px; flex-shrink: 0; border-radius: 16px; overflow: hidden; background: #F6EBDD; position: relative; display: flex; align-items: center; justify-content: center">
+<div style="transform: scale(0.42); flex-shrink: 0; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{c.isPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{c.photo}}" alt="{{c.name}}" style="width: 262px; height: 229px; object-fit: {{c.fit}}; display: block"></sc-if>
+<sc-if value="{{c.isFries}}" hint-placeholder-val="{{ false }}"><div style="position: relative; width: 180px; height: 220px">
+<div style="position: absolute; left: 30px; bottom: 100px; width: 18px; height: 100px; background: #F2C14E; border-radius: 4px; transform: rotate(-12deg)"></div>
+<div style="position: absolute; left: 52px; bottom: 100px; width: 18px; height: 118px; background: #E9B23F; border-radius: 4px; transform: rotate(-5deg)"></div>
+<div style="position: absolute; left: 74px; bottom: 100px; width: 18px; height: 108px; background: #F6CB5E; border-radius: 4px; transform: rotate(3deg)"></div>
+<div style="position: absolute; left: 94px; bottom: 100px; width: 18px; height: 122px; background: #EDBB47; border-radius: 4px; transform: rotate(-2deg)"></div>
+<div style="position: absolute; left: 114px; bottom: 100px; width: 18px; height: 104px; background: #F2C14E; border-radius: 4px; transform: rotate(8deg)"></div>
+<div style="position: absolute; left: 134px; bottom: 100px; width: 18px; height: 90px; background: #E9B23F; border-radius: 4px; transform: rotate(14deg)"></div>
+<div style="position: absolute; left: 0; bottom: 0; width: 180px; height: 130px; background: {{accent}}; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); display: flex; align-items: center; justify-content: center; color: #FBF4EA; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 26px">MUSKY</div>
+</div></sc-if>
+<sc-if value="{{c.isCan}}" hint-placeholder-val="{{ false }}"><div style="width: 104px; height: 196px; border-radius: 18px 18px 14px 14px; position: relative; overflow: hidden; background: linear-gradient(90deg, rgba(0,0,0,.22), rgba(255,255,255,.28) 35%, rgba(0,0,0,.08) 70%, rgba(0,0,0,.28)), {{c.canColor}}">
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 14px; background: #D5D9DE"></div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; height: 10px; background: #B9BEC4"></div>
+<div style="position: absolute; top: 74px; left: 0; right: 0; height: 48px; background: {{c.canBand}}; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 13px; font-weight: 800; letter-spacing: 1px">{{c.canText}}</div>
+</div></sc-if>
+</div>
+</div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 24px; font-weight: 700">{{c.name}}</div>
+<div style="font-size: 16px; color: #6B5647; margin-top: 4px; line-height: 1.35">{{c.summary}}</div>
+<sc-if value="{{c.canSalt}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{c.toggleSalt}}" aria-pressed="{{c.noSalt}}" style="margin-top: 10px; border: none; border-radius: 999px; min-height: 44px; padding: 0 18px 0 12px; font-size: 17px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; {{c.saltSt}}">
+<span style="width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; {{c.boxSt}}"><sc-if value="{{c.noSalt}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if></span>No salt</button>
+</sc-if>
+<div style="font-size: 22px; font-weight: 700; color: {{accent}}; margin-top: 8px">{{c.priceTxt}}</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button onClick="{{c.dec}}" aria-label="Remove one" style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid #E5D8C8; background: #FFFFFF; color: #2A1A12; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+<div style="font-size: 24px; font-weight: 700; width: 28px; text-align: center">{{c.qty}}</div>
+<button onClick="{{c.inc}}" aria-label="Add one" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{cartEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="text-align: center; padding: 80px 0; font-size: 22px; color: #6B5647">Your order is empty.</div>
+</sc-if>
+</div>
+<div style="flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #EADFD2; padding: 26px 36px 36px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 20px; color: #6B5647"><span>Subtotal</span><span>{{subtotalTxt}}</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 20px; color: #6B5647"><span>Tax</span><span>{{taxTxt}}</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 32px; font-weight: 700; margin-top: 4px"><span>Total</span><span>{{totalTxt}}</span></div>
+<button onClick="{{goPay}}" disabled="{{cartEmpty}}" style="margin-top: 14px; border: none; background: {{accent}}; color: #FFFFFF; font-size: 30px; font-weight: 700; border-radius: 20px; min-height: 88px; display: flex; align-items: center; justify-content: center; gap: 14px">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>Pay by card or tap</button>
+<div style="text-align: center; font-size: 16px; color: #6B5647">Card &amp; tap only · No cash at this kiosk</div>
+</div>
+</div>
+</sc-if>
+
+<!-- PAY -->
+<sc-if value="{{isPay}}" hint-placeholder-val="{{ false }}">
+<div style="height: 1280px; display: flex; flex-direction: column; background: #2A1A12; color: #FBF4EA">
+<div style="height: 96px; flex-shrink: 0; display: flex; align-items: center; padding: 0 36px">
+<button onClick="{{goCart}}" style="display: flex; align-items: center; gap: 6px; border: 2px solid #5A4337; background: transparent; color: #FBF4EA; font-size: 18px; font-weight: 600; padding: 10px 20px 10px 14px; border-radius: 999px; min-height: 48px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Cancel</button>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 0 48px; text-align: center">
+<div style="font-size: 22px; color: #E9D9C6">Amount due</div>
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 96px; line-height: 1">{{totalTxt}}</div>
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1.15; margin-top: 20px">Tap, insert or swipe<br>your card below</div>
+<button onClick="{{approve}}" aria-label="Simulate card tap" class="k-tap" style="all: unset; cursor: pointer; margin-top: 30px; width: 300px; height: 190px; border-radius: 22px; background: {{accent}}; color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; padding: 26px; box-sizing: border-box; text-align: left">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="width: 52px; height: 40px; border-radius: 8px; background: #F2C46B"></div>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 7.5a6 6 0 0 1 0 9"></path><path d="M12 5a9.5 9.5 0 0 1 0 14"></path><path d="M15.5 3a13 13 0 0 1 0 18"></path></svg>
+</div>
+<div style="font-size: 22px; font-weight: 600; letter-spacing: 3px">•••• •••• •••• 4242</div>
+</button>
+<div style="font-size: 18px; color: #C9B6A4">Prototype: tap the card to approve the payment</div>
+</div>
+<div style="flex-shrink: 0; padding: 30px 36px 44px; display: flex; justify-content: center; gap: 28px; font-size: 18px; color: #E9D9C6">
+<span>Contactless</span><span>·</span><span>Chip</span><span>·</span><span>Apple Pay / Google Pay</span>
+</div>
+</div>
+</sc-if>
+
+<!-- DONE -->
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="height: 1280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 0 48px; text-align: center">
+<div style="width: 130px; height: 130px; border-radius: 50%; background: #2F7D4F; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+<svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</div>
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1.05">Payment approved</div>
+<div style="font-size: 22px; color: #6B5647">{{paidTxt}} charged to card ending 4242</div>
+<div style="margin-top: 20px; background: #FFFFFF; border: 1px solid #EADFD2; border-radius: 28px; padding: 34px 70px">
+<div style="font-size: 22px; font-weight: 600; color: #6B5647">Your order number</div>
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 140px; line-height: 1; color: {{accent}}; margin-top: 8px">{{orderNoTxt}}</div>
+</div>
+<div style="font-size: 22px; color: #2A1A12; line-height: 1.4">We're smashing it now.<br>Watch the screen for your number.</div>
+<button onClick="{{newOrder}}" style="margin-top: 20px; border: none; background: #2A1A12; color: #FBF4EA; font-size: 24px; font-weight: 700; padding: 0 48px; border-radius: 18px; min-height: 72px">Done</button>
+</div>
+</sc-if>
+
+</div>
+</template>
+<script>
+// Tiny template runtime: {{path}} holes, <sc-if>, <sc-for>, onClick="{{fn}}".
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; }
+  setState(patch) { this.state = Object.assign({}, this.state, typeof patch === 'function' ? patch(this.state) : patch); render(); }
+  forceUpdate() { render(); }
+}
+</script>
+<script>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'start', cat: 'burgers', cart: [], draft: null, orderNo: 41, paid: 0, flash: null };
+  }
+  componentWillUnmount() { clearTimeout(this.flashT); }
+  renderVals() {
+    var self = this, P = this.props, S = this.state;
+    var accent = P.accent ?? '#C4501A';
+    var base = { 1: P.singlePrice ?? 8.95, 2: P.doublePrice ?? 11.95 };
+    var friesPrice = P.friesPrice ?? 3.95, canPrice = P.canPrice ?? 1.95;
+    var taxRate = (P.taxRate ?? 9.5) / 100;
+    var EX = { cheese: 1.0, onion: 0.5, tomato: 0.5, lettuce: 0.5 };
+    var KEYS = ['cheese', 'onion', 'tomato', 'lettuce'];
+    var LABEL = { cheese: 'Cheese', onion: 'Onion', tomato: 'Tomato', lettuce: 'Lettuce' };
+    var money = function (v) { return '$' + v.toFixed(2); };
+    var go = function (s) { return function () { self.setState({ screen: s }); }; };
+    var nameOf = function (p) { return p == 2 ? 'Double Smash' : 'Single Smash'; };
+    var fresh = function (p) { return { kind: 'burger', patties: p, cheese: 1, onion: 1, tomato: 1, lettuce: 1, qty: 1 }; };
+    var unit = function (d) { return d.kind === 'side' ? d.price : base[d.patties] + KEYS.reduce(function (a, k) { return a + (d[k] == 2 ? EX[k] : 0); }, 0); };
+    var optSt = function (sel) { return sel ? 'box-shadow: inset 0 0 0 3px ' + accent + '; background: #FFF1E6; color: #2A1A12' : 'box-shadow: inset 0 0 0 2px #E5D8C8; background: #FFFFFF; color: #2A1A12'; };
+    var photoOf = function (p) { return p == 2 ? { photo: 'images/double-smash.png', fit: 'contain' } : { photo: 'images/single-smash.png', fit: 'contain' }; };
+    var art = function (type, extra) { return Object.assign({ isPhoto: type === 'photo', isFries: type === 'fries', isCan: type === 'can', canColor: '', canBand: '', canText: '', photo: '', fit: 'cover' }, extra || {}); };
+
+    var SIDES = {
+      fries: Object.assign(art('photo', { photo: 'images/fries.png', fit: 'contain' }), { key: 'fries', cat: 'fries', name: 'Fries', desc: 'Golden, crispy, lightly salted', price: friesPrice }),
+      coke: Object.assign(art('can', { canColor: '#D0202B', canBand: '#8E1119', canText: 'COLA' }), { key: 'coke', cat: 'drinks', name: 'Coke', desc: '12 oz can', price: canPrice }),
+      diet: Object.assign(art('can', { canColor: '#C3C8CE', canBand: '#C0202A', canText: 'DIET' }), { key: 'diet', cat: 'drinks', name: 'Diet Coke', desc: '12 oz can', price: canPrice }),
+      sprite: Object.assign(art('can', { canColor: '#11883F', canBand: '#0B5A2A', canText: 'LEMON-LIME' }), { key: 'sprite', cat: 'drinks', name: 'Sprite', desc: '12 oz can', price: canPrice }),
+      rootbeer: Object.assign(art('can', { canColor: '#5A2E1A', canBand: '#2E160C', canText: 'ROOT BEER' }), { key: 'rootbeer', cat: 'drinks', name: 'Root Beer', desc: '12 oz can', price: canPrice })
+    };
+    var addSide = function (k) {
+      var sd = SIDES[k], found = false;
+      var cart = S.cart.map(function (c) { if (c.kind === 'side' && c.key === k) { found = true; return Object.assign({}, c, { qty: c.qty + 1 }); } return c; });
+      if (!found) cart = cart.concat([{ id: Date.now(), kind: 'side', key: k, qty: 1 }]);
+      clearTimeout(self.flashT);
+      self.flashT = setTimeout(function () { self.setState({ flash: null }); }, 1200);
+      self.setState({ cart: cart, flash: k });
+    };
+    var CATS = {
+      burgers: { label: 'Burgers', title: 'Burgers', sub: 'Smashed to order. Tap one to make it yours.' },
+      fries: { label: 'Fries', title: 'Fries', sub: 'Tap to add to your order.' },
+      drinks: { label: 'Drinks', title: 'Drinks', sub: 'Ice-cold cans. Tap to add.' }
+    };
+    var cats = Object.keys(CATS).map(function (k) {
+      var sel = S.cat === k;
+      return { label: CATS[k].label, selected: sel, st: sel ? 'background: #2A1A12; color: #FBF4EA' : 'background: #FFFFFF; color: #2A1A12; box-shadow: inset 0 0 0 2px #E5D8C8', pick: function () { self.setState({ cat: k }); } };
+    });
+    var menuItems = S.cat === 'burgers' ? [1, 2].map(function (p) {
+      return Object.assign(art('photo', photoOf(p)), {
+        name: nameOf(p),
+        desc: p == 2 ? 'Two smashed patties, double cheese, onion, tomato, lettuce' : 'One smashed patty, cheese, onion, tomato, lettuce',
+        priceTxt: money(base[p]), artH: '280px', tag: p == 2 ? '2 patties' : '1 patty', added: false,
+        pick: function () { self.setState({ screen: 'custom', draft: fresh(p) }); }
+      });
+    }) : Object.keys(SIDES).filter(function (k) { return SIDES[k].cat === S.cat; }).map(function (k) {
+      var sd = SIDES[k];
+      return Object.assign({}, sd, { priceTxt: money(sd.price), artH: '220px', tag: '', added: S.flash === k, pick: function () { addSide(k); } });
+    });
+
+    var d = S.draft || fresh(1);
+    var setD = function (patch) { self.setState({ draft: Object.assign({}, d, patch) }); };
+    var rows = [{
+      label: 'Size',
+      opts: [1, 2].map(function (p) {
+        return { label: p == 2 ? 'Double' : 'Single', sub: money(base[p]), selected: d.patties == p, st: optSt(d.patties == p), pick: function () { setD({ patties: p }); } };
+      }).concat([{ label: '', sub: '', selected: false, st: 'visibility: hidden', pick: function () {} }])
+    }].concat(KEYS.map(function (k) {
+      return {
+        label: LABEL[k],
+        opts: [0, 1, 2].map(function (v) {
+          return { label: ['None', 'Regular', 'Extra'][v], sub: v == 2 ? '+' + money(EX[k]) : '', selected: d[k] == v, st: optSt(d[k] == v), pick: function () { var o = {}; o[k] = v; setD(o); } };
+        })
+      };
+    }));
+
+    var summary = function (it) {
+      var parts = [];
+      KEYS.forEach(function (k) { if (it[k] == 0) parts.push('No ' + LABEL[k].toLowerCase()); if (it[k] == 2) parts.push('Extra ' + LABEL[k].toLowerCase()); });
+      return parts.length ? parts.join(' · ') : 'Everything regular';
+    };
+    var updQty = function (id, delta) {
+      var cart = S.cart.map(function (c) { return c.id === id ? Object.assign({}, c, { qty: c.qty + delta }) : c; }).filter(function (c) { return c.qty > 0; });
+      self.setState({ cart: cart });
+    };
+    var cartItems = S.cart.map(function (c) { return c.kind === 'side' ? Object.assign({}, SIDES[c.key], c) : c; });
+    var lines = cartItems.map(function (c) {
+      var isSide = c.kind === 'side';
+      return Object.assign(isSide ? (c.isPhoto ? art('photo', { photo: c.photo, fit: c.fit }) : art(c.isFries ? 'fries' : 'can', { canColor: c.canColor, canBand: c.canBand, canText: c.canText })) : art('photo', photoOf(c.patties)), {
+        canSalt: c.key === 'fries', noSalt: !!c.noSalt,
+        saltSt: c.noSalt ? 'background: #FFF1E6; color: #2A1A12; box-shadow: inset 0 0 0 2px ' + accent : 'background: #FFFFFF; color: #2A1A12; box-shadow: inset 0 0 0 2px #E5D8C8',
+        boxSt: c.noSalt ? 'background: ' + accent : 'box-shadow: inset 0 0 0 2px #B8A898',
+        toggleSalt: function () { self.setState({ cart: S.cart.map(function (x) { return x.id === c.id ? Object.assign({}, x, { noSalt: !x.noSalt }) : x; }) }); },
+        name: isSide ? c.name : nameOf(c.patties), summary: isSide ? (c.key === 'fries' && c.noSalt ? 'Golden, crispy · No salt' : c.desc) : summary(c), qty: c.qty, priceTxt: money(unit(c) * c.qty),
+        inc: function () { updQty(c.id, 1); }, dec: function () { updQty(c.id, -1); }
+      });
+    });
+    var count = cartItems.reduce(function (a, c) { return a + c.qty; }, 0);
+    var subtotal = cartItems.reduce(function (a, c) { return a + unit(c) * c.qty; }, 0);
+    var tax = Math.round(subtotal * taxRate * 100) / 100;
+    var total = subtotal + tax;
+
+    return {
+      accent: accent,
+      isStart: S.screen === 'start', isMenu: S.screen === 'menu', isCustom: S.screen === 'custom',
+      isCart: S.screen === 'cart', isPay: S.screen === 'pay', isDone: S.screen === 'done',
+      goMenu: go('menu'), goCart: go('cart'),
+      goPay: function () { if (S.cart.length) self.setState({ screen: 'pay' }); },
+      goStart: function () { self.setState({ screen: 'start', cat: 'burgers', cart: [], draft: null }); },
+      cats: cats, catTitle: CATS[S.cat].title, catSub: CATS[S.cat].sub,
+      menuItems: menuItems,
+      draftName: nameOf(d.patties), draftPhoto: photoOf(d.patties).photo, draftFit: photoOf(d.patties).fit, draftTag: d.patties == 2 ? '2 patties' : '1 patty', rows: rows,
+      draftUnitTxt: money(unit(d)), draftQty: d.qty, draftTotalTxt: money(unit(d) * d.qty),
+      incDraft: function () { setD({ qty: Math.min(d.qty + 1, 20) }); },
+      decDraft: function () { setD({ qty: Math.max(d.qty - 1, 1) }); },
+      addToOrder: function () { self.setState({ cart: S.cart.concat([Object.assign({ id: Date.now() }, d)]), draft: null, screen: 'menu' }); },
+      hasCart: count > 0, cartEmpty: count === 0,
+      cartCountTxt: count + (count === 1 ? ' item' : ' items'),
+      lines: lines, subtotalTxt: money(subtotal), taxTxt: money(tax), totalTxt: money(total),
+      approve: function () { self.setState({ screen: 'done', paid: total, orderNo: S.orderNo + 1, cart: [] }); },
+      paidTxt: money(S.paid),
+      orderNoTxt: String(S.orderNo).padStart(3, '0'),
+      newOrder: function () { self.setState({ screen: 'start', cat: 'burgers', cart: [], draft: null }); }
+    };
+  }
+}
+
+</script>
+<script>
+(function () {
+  var PROPS = {"accent":{"editor":"color","default":"#C4501A","options":["#C4501A","#B3261E","#1F6F4A","#2A1A12"]},"singlePrice":{"editor":"float","default":8.95,"min":0,"step":0.05,"unit":"$","section":"Prices"},"doublePrice":{"editor":"float","default":11.95,"min":0,"step":0.05,"unit":"$","section":"Prices"},"friesPrice":{"editor":"float","default":3.95,"min":0,"step":0.05,"unit":"$","section":"Prices"},"canPrice":{"editor":"float","default":1.95,"min":0,"step":0.05,"unit":"$","section":"Prices"},"taxRate":{"editor":"float","default":9.5,"min":0,"max":20,"step":0.25,"unit":"%","section":"Prices"},"$preview":{"width":720,"height":1280}};
+  var defaults = {};
+  Object.keys(PROPS).forEach(function (k) { if (k[0] !== '$') defaults[k] = PROPS[k].default; });
+  var comp = new Component(defaults);
+  var tpl = document.getElementById('tpl').content;
+  var stage = document.getElementById('stage');
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\{\{\s*([^}]+?)\s*\}\}$/;
+  function lookup(path, scope) {
+    path = path.trim();
+    if (path === 'true') return true; if (path === 'false') return false;
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) { return str.replace(HOLE, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); }); }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName.toLowerCase();
+    if (tag === 'sc-if') {
+      var m = WHOLE.exec(node.getAttribute('value') || '');
+      if (m && lookup(m[1], scope)) node.childNodes.forEach(function (c) { build(c, scope, out); });
+      return;
+    }
+    if (tag === 'sc-for') {
+      var lm = WHOLE.exec(node.getAttribute('list') || ''), as = node.getAttribute('as') || 'item';
+      var list = (lm && lookup(lm[1], scope)) || [];
+      list.forEach(function (item, i) {
+        var s = Object.create(scope); s[as] = item; s.$index = i;
+        node.childNodes.forEach(function (c) { build(c, s, out); });
+      });
+      return;
+    }
+    var el = node.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(node.namespaceURI, node.tagName) : document.createElement(tag);
+    Array.prototype.forEach.call(node.attributes, function (a) {
+      var name = a.name;
+      if (name.indexOf('hint-') === 0) return;
+      var w = WHOLE.exec(a.value);
+      if (name.indexOf('on') === 0 && w) {
+        var fn = lookup(w[1], scope);
+        if (typeof fn === 'function') el.addEventListener(name.slice(2).toLowerCase(), fn);
+        return;
+      }
+      if (w) {
+        var v = lookup(w[1], scope);
+        if (v === false || v == null) { if (name.indexOf('aria-') === 0) el.setAttribute(name, 'false'); return; }
+        if (v === true) { el.setAttribute(name, name.indexOf('aria-') === 0 ? 'true' : ''); return; }
+        el.setAttribute(name, String(v)); return;
+      }
+      el.setAttribute(name, interp(a.value, scope));
+    });
+    var kids = node.tagName.toLowerCase() === 'template' ? node.content.childNodes : node.childNodes;
+    kids.forEach(function (c) { build(c, scope, el); });
+    out.appendChild(el);
+  }
+  window.render = function () {
+    var vals = comp.renderVals();
+    var frag = document.createDocumentFragment();
+    tpl.childNodes.forEach(function (c) { build(c, vals, frag); });
+    stage.replaceChildren(frag);
+  };
+  function fit() {
+    var s = Math.min(window.innerWidth / 720, window.innerHeight / 1280);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit(); render();
+})();
+</script>
+</body>
+</html>
